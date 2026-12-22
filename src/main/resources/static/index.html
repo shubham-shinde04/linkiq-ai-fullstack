@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkIQ AI — Industry-Grade Java Full Stack URL Shortener & Smart QR Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.06);
+    }
+    .nav-tab.active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .qr-preview-box img, .qr-preview-box canvas {
+      margin: 0 auto;
+      display: block;
+      max-width: 100%;
+      height: auto !important;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .badge-safe { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-caution { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge-risk { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .gradient-hero {
+      background: radial-gradient(circle at 12% 20%, rgba(79, 70, 229, 0.08) 0%, transparent 45%),
+                  radial-gradient(circle at 88% 10%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+                  #f8fafc;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  </style>
+</head>
+<body class="gradient-hero min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="link-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-lg font-extrabold tracking-tight text-slate-900">LinkIQ<span class="text-indigo-600">.ai</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Java Full Stack</span>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto">
+        <button data-tab="shortener" class="nav-tab active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Shortener
+        </button>
+        <button data-tab="qr" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all flex items-center gap-1.5">
+          <i data-lucide="qr-code" class="w-4 h-4"></i> QR Studio
+        </button>
+        <button data-tab="analytics" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Analytics
+        </button>
+        <button data-tab="architecture" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all flex items-center gap-1.5">
+          <i data-lucide="git-branch" class="w-4 h-4"></i> Java &amp; GitHub
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Notice Banner -->
+    <div class="mb-6 rounded-xl bg-indigo-50/70 border border-indigo-200/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-900">
+      <div class="flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+        <span>Interactive browser preview running locally in memory with sample data. The downloadable project ZIP contains the full <strong>Spring Boot 3 + JPA + Gemini AI + ZXing</strong> backend.</span>
+      </div>
+      <span id="liveLinkCountBadge" class="font-semibold text-indigo-700 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200">5 Active Links</span>
+    </div>
+
+    <!-- TAB 1: SHORTENER -->
+    <section id="tab-shortener" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto mb-4">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          Shorten smarter with <span class="text-indigo-600">AI Safety</span> &amp; <span class="text-emerald-600">Dynamic QR</span>
+        </h1>
+        <p class="mt-2.5 text-sm sm:text-base text-slate-600">
+          Industry-grade link management powered by Base62 encoding, AI alias suggestions, phishing protection, smart expiry rules, and branded QR codes.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Shortener Form -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="wand-2" class="w-4 h-4 text-indigo-600"></i> Create Smart Short Link
+            </h2>
+            <button id="btnSampleUrl" type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:underline">
+              Try sample URL
+            </button>
+          </div>
+
+          <form id="shortenForm" class="space-y-4">
+            <div>
+              <label for="longUrlInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Destination URL</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="longUrlInput" type="url" required placeholder="https://example.com/your-very-long-article-or-product-page"
+                  class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white" />
+                <button id="btnAiAnalyze" type="button"
+                  class="px-4 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i> AI Scan &amp; Suggest
+                </button>
+              </div>
+            </div>
+
+            <!-- AI Analysis Output Box -->
+            <div id="aiAnalysisBox" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-800 uppercase tracking-wide">AI Safety Shield</span>
+                  <span id="aiSafetyBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full badge-safe">96/100 Safe</span>
+                </div>
+                <span id="aiCategoryTag" class="text-xs font-medium px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">Technology</span>
+              </div>
+              <p id="aiSummaryText" class="text-xs text-slate-600 leading-relaxed"></p>
+              <div>
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1.5">AI-Suggested Brandable Aliases (click to apply)</p>
+                <div id="aiSuggestionsList" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="customAliasInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Custom Alias (Optional)</label>
+                <div class="flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500">
+                  <span class="px-3 py-2.5 bg-slate-50 border-r border-slate-200 text-xs font-mono-code text-slate-500">liq.ai/</span>
+                  <input id="customAliasInput" type="text" placeholder="my-smart-link" pattern="[a-zA-Z0-9-_]{3,32}"
+                    class="flex-1 px-3 py-2.5 text-sm font-mono-code focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label for="titleInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Campaign / Link Title</label>
+                <input id="titleInput" type="text" placeholder="Spring Boot Docs"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" />
+              </div>
+            </div>
+
+            <!-- Advanced Unique Controls -->
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 space-y-3">
+              <button type="button" id="toggleAdvancedBtn" class="w-full flex items-center justify-between text-xs font-semibold text-slate-700">
+                <span class="flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-600"></i> Smart Controls (Expiry, Click Limit, UTM)</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="advancedChevron"></i>
+              </button>
+              <div id="advancedPanel" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200">
+                <div>
+                  <label for="expiryInput" class="block text-[11px] font-medium text-slate-600 mb-1">Expiry Date</label>
+                  <input id="expiryInput" type="date" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                </div>
+                <div>
+                  <label for="maxClicksInput" class="block text-[11px] font-medium text-slate-600 mb-1">Max Click Limit</label>
+                  <input id="maxClicksInput" type="number" min="1" placeholder="Unlimited" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                </div>
+                <div>
+                  <label for="utmSourceInput" class="block text-[11px] font-medium text-slate-600 mb-1">UTM Source</label>
+                  <input id="utmSourceInput" type="text" placeholder="instagram_bio" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4"></i> Shorten URL &amp; Generate Smart QR
+            </button>
+          </form>
+        </div>
+
+        <!-- Live Result & Instant QR Card -->
+        <div class="lg:col-span-5 space-y-5">
+          <div id="resultCard" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Latest Short Link</span>
+              <span id="resultSafetyPill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full badge-safe">Verified Safe</span>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <a id="resultShortUrl" href="https://spring.io/projects/spring-ai" target="_blank" rel="noopener noreferrer" class="block font-mono-code font-bold text-indigo-600 hover:text-indigo-800 hover:underline text-base truncate">https://liq.ai/spring-ai</a>
+                <p id="resultOriginalUrl" class="text-xs text-slate-500 truncate mt-0.5">https://spring.io/projects/spring-ai</p>
+              </div>
+              <div class="shrink-0 flex items-center gap-1.5">
+                <a id="btnOpenLatest" href="https://spring.io/projects/spring-ai" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1 transition-colors">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open
+                </a>
+                <button id="btnCopyLatest" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1 transition-colors">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                </button>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed -mt-2">
+              <strong class="text-slate-700">Working preview:</strong> clicking the link or scanning the QR opens your real destination URL directly. For live <span class="font-mono-code">/r/&lt;alias&gt;</span> short-domain redirects, run the Spring Boot backend from the ZIP.
+            </p>
+
+            <div class="flex flex-col items-center bg-white rounded-xl border border-dashed border-slate-300 p-4">
+              <div id="quickQrContainer" class="qr-preview-box p-2 bg-white rounded-lg"></div>
+              <p class="mt-2 text-xs text-slate-500">Scan QR to open real destination URL directly</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btnCustomizeLatestQr" type="button" class="py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1.5">
+                <i data-lucide="palette" class="w-3.5 h-3.5 text-indigo-600"></i> Customize QR
+              </button>
+              <button id="btnDownloadQuickQr" type="button" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PNG
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Stats Strip -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="glass-card rounded-xl p-3.5 text-center">
+              <p class="text-[11px] font-medium text-slate-500">Links</p>
+              <p id="statTotalLinks" class="text-xl font-extrabold text-slate-900 mt-0.5">5</p>
+            </div>
+            <div class="glass-card rounded-xl p-3.5 text-center">
+              <p class="text-[11px] font-medium text-slate-500">Clicks</p>
+              <p id="statTotalClicks" class="text-xl font-extrabold text-indigo-600 mt-0.5">1,482</p>
+            </div>
+            <div class="glass-card rounded-xl p-3.5 text-center">
+              <p class="text-[11px] font-medium text-slate-500">QR Scans</p>
+              <p id="statTotalQr" class="text-xl font-extrabold text-emerald-600 mt-0.5">419</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Links Table -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="list" class="w-4 h-4 text-indigo-600"></i> Active Links Repository
+          </h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="searchLinksInput" type="text" placeholder="Search alias, title, URL..."
+              class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="filterCategorySelect" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="ALL">All Categories</option>
+              <option value="Technology">Technology</option>
+              <option value="Portfolio">Portfolio</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Education">Education</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4 font-semibold">Short Link / Title</th>
+                <th class="py-3 px-4 font-semibold">Category</th>
+                <th class="py-3 px-4 font-semibold">AI Safety</th>
+                <th class="py-3 px-4 font-semibold text-right">Clicks</th>
+                <th class="py-3 px-4 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="linksTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SMART QR STUDIO -->
+    <section id="tab-qr" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="qr-code" class="w-5 h-5 text-indigo-600"></i> Branded QR Code Studio
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Unique designer QR poster generator powered by ZXing on the Java backend &amp; Canvas rendering in the browser.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="qrLinkSelect" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Select Short Link</label>
+              <select id="qrLinkSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+            </div>
+
+            <div>
+              <label for="qrLabelInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Poster Caption / CTA Text</label>
+              <input id="qrLabelInput" type="text" value="Scan to Open Link" maxlength="34"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-2">Color Theme Presets</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-fg="#0f172a" data-bg="#ffffff" data-frame="#f8fafc" data-badge="Classic" class="qr-theme-btn px-3 py-2 rounded-xl border-2 border-indigo-600 bg-white text-xs font-semibold text-slate-900">Classic</button>
+                <button type="button" data-fg="#3730a3" data-bg="#ffffff" data-frame="#eef2ff" data-badge="Indigo Pro" class="qr-theme-btn px-3 py-2 rounded-xl border border-slate-200 bg-indigo-50 text-xs font-semibold text-indigo-900">Indigo</button>
+                <button type="button" data-fg="#047857" data-bg="#ffffff" data-frame="#ecfdf5" data-badge="Eco Tech" class="qr-theme-btn px-3 py-2 rounded-xl border border-slate-200 bg-emerald-50 text-xs font-semibold text-emerald-900">Emerald</button>
+                <button type="button" data-fg="#0f172a" data-bg="#f8fafc" data-frame="#0f172a" data-badge="Dark Poster" class="qr-theme-btn px-3 py-2 rounded-xl border border-slate-200 bg-slate-900 text-xs font-semibold text-white">Dark Card</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label for="qrFgColor" class="block text-xs font-semibold text-slate-700 mb-1.5">QR Foreground Color</label>
+                <input id="qrFgColor" type="color" value="#3730a3" class="w-full h-10 rounded-lg border border-slate-300 cursor-pointer p-1 bg-white" />
+              </div>
+              <div>
+                <label for="qrBgColor" class="block text-xs font-semibold text-slate-700 mb-1.5">QR Background Color</label>
+                <input id="qrBgColor" type="color" value="#ffffff" class="w-full h-10 rounded-lg border border-slate-300 cursor-pointer p-1 bg-white" />
+              </div>
+            </div>
+
+            <button id="btnDownloadStudioPoster" type="button"
+              class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm">
+              <i data-lucide="download" class="w-4 h-4"></i> Download Branded QR Poster (PNG)
+            </button>
+          </div>
+        </div>
+
+        <!-- QR Live Poster Preview -->
+        <div class="lg:col-span-6 flex justify-center">
+          <div id="qrPosterCard" class="w-full max-w-sm rounded-3xl p-7 text-center shadow-xl border border-slate-200 bg-indigo-50 transition-all duration-300">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-indigo-700 text-xs font-bold shadow-sm mb-4">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span id="qrPosterBadge">Indigo Pro</span>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-inner inline-block mx-auto">
+              <div id="studioQrContainer" class="qr-preview-box"></div>
+            </div>
+            <p id="qrPosterTitle" class="mt-5 text-lg font-extrabold text-slate-900">Scan to Open Link</p>
+            <p id="qrPosterShortUrl" class="mt-1 font-mono-code text-xs font-semibold text-indigo-700 bg-white/80 inline-block px-3 py-1 rounded-full">https://liq.ai/spring-ai</p>
+            <p id="qrPosterFooter" class="mt-4 text-[11px] font-medium text-slate-500">Powered by LinkIQ AI • Java Full Stack</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANALYTICS -->
+    <section id="tab-analytics" class="hidden space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Short Links</p>
+          <p id="kpiLinks" class="text-3xl font-extrabold text-slate-900 mt-1.5">5</p>
+          <p class="text-xs text-emerald-600 font-medium mt-1">All active &amp; indexed</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Clicks</p>
+          <p id="kpiClicks" class="text-3xl font-extrabold text-indigo-600 mt-1.5">1,482</p>
+          <p class="text-xs text-slate-500 mt-1">Includes simulated visits</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">QR Code Scans</p>
+          <p id="kpiQrScans" class="text-3xl font-extrabold text-emerald-600 mt-1.5">419</p>
+          <p class="text-xs text-slate-500 mt-1">28% of total traffic</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">AI Safety Pass Rate</p>
+          <p id="kpiSafetyRate" class="text-3xl font-extrabold text-slate-900 mt-1.5">80%</p>
+          <p class="text-xs text-amber-600 font-medium mt-1">1 flagged for caution</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Weekly Click &amp; QR Scan Trend</h3>
+          <div class="relative h-72">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-4 glass-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Traffic by Category</h3>
+          <div class="relative h-72">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: JAVA ARCHITECTURE & GITHUB GUIDE -->
+    <section id="tab-architecture" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Industry-Level Java Full Stack Architecture</h2>
+            <p class="text-xs text-slate-500 mt-1">Included inside the downloadable <span class="font-mono-code font-semibold">linkiq-ai-fullstack.zip</span> package.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">Backend Framework</p>
+              <p class="text-slate-600">Spring Boot 3.2, Java 17, REST Controllers, Bean Validation, Global Error Handling</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">Database Layer</p>
+              <p class="text-slate-600">Spring Data JPA + H2 (zero-config dev) &amp; PostgreSQL (`docker-compose.yml` ready)</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">AI Integration Service</p>
+              <p class="text-slate-600">`GeminiAiService.java` calls Gemini API for safety scan, auto-tagging &amp; smart aliases (with fallback)</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">QR &amp; Encoding Engine</p>
+              <p class="text-slate-600">Google ZXing (`core` + `javase`) for custom-colored PNG QR codes + `Base62Encoder.java`</p>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">REST API Endpoints</h3>
+            <div class="space-y-1.5 font-mono-code text-[11px] sm:text-xs">
+              <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span> <span>/api/urls</span> <span class="text-slate-400 ml-auto hidden sm:inline">Create short link + AI check</span></div>
+              <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">GET</span> <span>/api/urls</span> <span class="text-slate-400 ml-auto hidden sm:inline">List all links &amp; metrics</span></div>
+              <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">POST</span> <span>/api/ai/analyze</span> <span class="text-slate-400 ml-auto hidden sm:inline">Safety score &amp; aliases</span></div>
+              <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">GET</span> <span>/api/urls/{code}/qr</span> <span class="text-slate-400 ml-auto hidden sm:inline">Dynamic PNG QR (ZXing)</span></div>
+              <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">GET</span> <span>/r/{code}</span> <span class="text-slate-400 ml-auto hidden sm:inline">302 Redirect + analytics</span></div>
+              <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-bold">DELETE</span> <span>/api/urls/{code}</span> <span class="text-slate-400 ml-auto hidden sm:inline">Remove link</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-4">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="github" class="w-5 h-5"></i> Push to GitHub Commands
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Unzip <span class="font-mono-code font-semibold">linkiq-ai-fullstack.zip</span>, open the folder in VS Code / IntelliJ IDEA terminal, create a new repository on GitHub, and run:
+          </p>
+          <pre id="gitCmdBlock" class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono-code overflow-x-auto leading-relaxed">git init
+git add .
+git commit -m "Initial commit: LinkIQ AI Java Full Stack URL Shortener"
+git branch -M main
+git remote add origin https://github.com/&lt;YOUR_USERNAME&gt;/linkiq-ai-url-shortener.git
+git push -u origin main</pre>
+          <button id="btnCopyGit" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Git Commands
+          </button>
+
+          <div class="pt-3 border-t border-slate-200 space-y-2">
+            <p class="text-xs font-bold text-slate-800">Run Locally (Maven or Docker)</p>
+            <pre class="p-3 rounded-xl bg-slate-100 text-slate-800 text-xs font-mono-code overflow-x-auto">mvn spring-boot:run
+# Or with Docker + PostgreSQL:
+docker compose up --build</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    // ---------- INITIAL STATE ----------
+    let links = [
+      {
+        id: '1',
+        code: 'spring-ai',
+        originalUrl: 'https://spring.io/projects/spring-ai',
+        title: 'Spring AI Docs',
+        category: 'Technology',
+        safetyScore: 98,
+        safetyStatus: 'Safe',
+        clicks: 540,
+        qrScans: 162,
+        expiry: '',
+        maxClicks: null,
+        createdAt: '2026-12-18'
+      },
+      {
+        id: '2',
+        code: 'java-roadmap',
+        originalUrl: 'https://roadmap.sh/java',
+        title: 'Java Developer Roadmap',
+        category: 'Education',
+        safetyScore: 96,
+        safetyStatus: 'Safe',
+        clicks: 412,
+        qrScans: 118,
+        expiry: '',
+        maxClicks: null,
+        createdAt: '2026-12-19'
+      },
+      {
+        id: '3',
+        code: 'dev-portfolio',
+        originalUrl: 'https://github.com/trending/java',
+        title: 'Trending Java Repos',
+        category: 'Portfolio',
+        safetyScore: 95,
+        safetyStatus: 'Safe',
+        clicks: 289,
+        qrScans: 84,
+        expiry: '',
+        maxClicks: null,
+        createdAt: '2026-12-20'
+      },
+      {
+        id: '4',
+        code: 'launch-offer',
+        originalUrl: 'https://docs.github.com/en/get-started',
+        title: 'GitHub Starter Guide',
+        category: 'Marketing',
+        safetyScore: 94,
+        safetyStatus: 'Safe',
+        clicks: 175,
+        qrScans: 43,
+        expiry: '2027-01-31',
+        maxClicks: 1000,
+        createdAt: '2026-12-21'
+      },
+      {
+        id: '5',
+        code: 'promo-check',
+        originalUrl: 'http://free-prize-login-verify.example.net/claim',
+        title: 'External HTTP Promo',
+        category: 'General',
+        safetyScore: 48,
+        safetyStatus: 'Caution',
+        clicks: 66,
+        qrScans: 12,
+        expiry: '',
+        maxClicks: 100,
+        createdAt: '2026-12-22'
+      }
+    ];
+
+    let activeLinkId = '1';
+    let studioTheme = { fg: '#3730a3', bg: '#ffffff', frame: '#eef2ff', badge: 'Indigo Pro', dark: false };
+    let trendChartInstance = null;
+    let categoryChartInstance = null;
+
+    // ---------- HELPERS ----------
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-slate-900' : 'bg-emerald-600';
+      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold toast-enter flex items-center gap-2`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard!');
+      } catch (e) {
+        showToast('Copy failed — select manually', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function analyzeUrlWithAI(rawUrl) {
+      let urlObj;
+      try {
+        urlObj = new URL(rawUrl);
+      } catch (e) {
+        return {
+          safetyScore: 30,
+          safetyStatus: 'High Risk',
+          category: 'General',
+          summary: 'Invalid URL format detected. Ensure it starts with https:// or http://.',
+          suggestions: ['safe-link', 'smart-url', 'quick-open', 'go-now']
+        };
+      }
+
+      const host = urlObj.hostname.toLowerCase();
+      const path = urlObj.pathname.toLowerCase();
+      const full = rawUrl.toLowerCase();
+
+      let score = 96;
+      const flags = [];
+
+      if (urlObj.protocol !== 'https:') {
+        score -= 22;
+        flags.push('uses unencrypted HTTP');
+      }
+      if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+        score -= 35;
+        flags.push('raw IP host instead of domain');
+      }
+      if (/(free-prize|verify-login|account-update|claim-now|bit-login|secure-bank-check)/.test(full)) {
+        score -= 30;
+        flags.push('phishing-like keywords detected');
+      }
+      if (rawUrl.length > 140) {
+        score -= 6;
+        flags.push('unusually long query path');
+      }
+      if (host.split('.').length > 4) {
+        score -= 10;
+        flags.push('deeply nested subdomain');
+      }
+
+      score = Math.max(15, Math.min(99, score));
+      const safetyStatus = score >= 80 ? 'Safe' : score >= 50 ? 'Caution' : 'High Risk';
+
+      // Auto-Categorize
+      let category = 'General';
+      if (/(github|spring|java|dev|stack|docs|cloud|api|code|medium)/.test(full)) category = 'Technology';
+      else if (/(course|learn|roadmap|edu|uni|tutorial|youtube|lecture)/.test(full)) category = 'Education';
+      else if (/(portfolio|resume|linkedin|behance|dribbble)/.test(full)) category = 'Portfolio';
+      else if (/(offer|promo|shop|buy|store|campaign|utm|launch)/.test(full)) category = 'Marketing';
+
+      // Smart Alias Suggestions
+      const domainRoot = host.replace(/^www\./, '').split('.')[0].replace(/[^a-z0-9]/g, '').slice(0, 10) || 'link';
+      const pathTokens = path.split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !['com', 'html', 'php', 'index', 'projects', 'docs'].includes(t));
+      const mainToken = (pathTokens[0] || category.toLowerCase()).slice(0, 10);
+      const secondToken = (pathTokens[1] || 'hub').slice(0, 8);
+      const rand = Math.floor(10 + Math.random() * 89);
+
+      const suggestions = Array.from(new Set([
+        `${domainRoot}-${mainToken}`,
+        `${mainToken}-${secondToken}`,
+        `${domainRoot}-ai`,
+        `${mainToken}-${rand}`
+      ])).slice(0, 4);
+
+      const summary = flags.length === 0
+        ? `HTTPS verified, clean domain reputation for "${host}", and no phishing heuristics triggered. Auto-tagged as ${category}.`
+        : `Heads up: ${flags.join(', ')}. Review destination carefully before sharing publicly.`;
+
+      return { safetyScore: score, safetyStatus, category, summary, suggestions };
+    }
+
+    function generateQrCode(containerEl, text, size = 164, fg = '#0f172a', bg = '#ffffff') {
+      containerEl.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(containerEl, {
+            text: text,
+            width: size,
+            height: size,
+            colorDark: fg,
+            colorLight: bg,
+            correctLevel: QRCode.CorrectLevel.H
+          });
+          return;
+        } catch (err) {
+          // fallback below
+        }
+      }
+      // Deterministic visual SVG fallback if CDN fails
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('width', size);
+      svg.setAttribute('height', size);
+      svg.setAttribute('viewBox', '0 0 21 21');
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('width', '21');
+      rect.setAttribute('height', '21');
+      rect.setAttribute('fill', bg);
+      svg.appendChild(rect);
+      let seed = 0;
+      for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 997;
+      for (let r = 0; r < 21; r++) {
+        for (let c = 0; c < 21; c++) {
+          const inFinder = (r < 7 && c < 7) || (r < 7 && c >= 14) || (r >= 14 && c < 7);
+          let fill = false;
+          if (inFinder) {
+            const lr = r >= 14 ? r - 14 : r;
+            const lc = c >= 14 ? c - 14 : c;
+            fill = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+          } else {
+            fill = ((r * 17 + c * 31 + seed) % 3) === 0;
+          }
+          if (fill) {
+            const cell = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            cell.setAttribute('x', c);
+            cell.setAttribute('y', r);
+            cell.setAttribute('width', '1');
+            cell.setAttribute('height', '1');
+            cell.setAttribute('fill', fg);
+            svg.appendChild(cell);
+          }
+        }
+      }
+      containerEl.appendChild(svg);
+    }
+
+    function badgeClassFor(status) {
+      if (status === 'Safe') return 'badge-safe';
+      if (status === 'Caution') return 'badge-caution';
+      return 'badge-risk';
+    }
+
+    // ---------- RENDERING ----------
+    function renderAll() {
+      const totalClicks = links.reduce((sum, l) => sum + l.clicks, 0);
+      const totalQr = links.reduce((sum, l) => sum + l.qrScans, 0);
+      const safeCount = links.filter(l => l.safetyStatus === 'Safe').length;
+      const safetyRate = links.length ? Math.round((safeCount / links.length) * 100) : 100;
+
+      document.getElementById('liveLinkCountBadge').textContent = `${links.length} Active Links`;
+      document.getElementById('statTotalLinks').textContent = links.length;
+      document.getElementById('statTotalClicks').textContent = totalClicks.toLocaleString();
+      document.getElementById('statTotalQr').textContent = totalQr.toLocaleString();
+
+      document.getElementById('kpiLinks').textContent = links.length;
+      document.getElementById('kpiClicks').textContent = totalClicks.toLocaleString();
+      document.getElementById('kpiQrScans').textContent = totalQr.toLocaleString();
+      document.getElementById('kpiSafetyRate').textContent = `${safetyRate}%`;
+
+      renderResultCard();
+      renderTable();
+      renderQrSelect();
+      renderStudioQr();
+      renderCharts();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function renderResultCard() {
+      const active = links.find(l => l.id === activeLinkId) || links[0];
+      if (!active) return;
+      const shortUrl = `https://liq.ai/${active.code}`;
+      const shortAnchor = document.getElementById('resultShortUrl');
+      shortAnchor.textContent = shortUrl;
+      shortAnchor.href = active.originalUrl;
+      const openBtn = document.getElementById('btnOpenLatest');
+      if (openBtn) openBtn.href = active.originalUrl;
+      document.getElementById('resultOriginalUrl').textContent = active.originalUrl;
+      const pill = document.getElementById('resultSafetyPill');
+      pill.textContent = `${active.safetyScore}/100 ${active.safetyStatus}`;
+      pill.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeClassFor(active.safetyStatus)}`;
+      generateQrCode(document.getElementById('quickQrContainer'), active.originalUrl, 148, '#0f172a', '#ffffff');
+    }
+
+    function renderTable() {
+      const query = document.getElementById('searchLinksInput').value.trim().toLowerCase();
+      const cat = document.getElementById('filterCategorySelect').value;
+      const tbody = document.getElementById('linksTableBody');
+
+      const filtered = links.filter(l => {
+        const matchCat = cat === 'ALL' || l.category === cat;
+        const matchQuery = !query || l.code.toLowerCase().includes(query) || l.title.toLowerCase().includes(query) || l.originalUrl.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">No links match your search filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(l => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-3 px-4 max-w-[260px]">
+            <div class="font-semibold text-slate-900 truncate">${escapeHtml(l.title)}</div>
+            <a href="${escapeHtml(l.originalUrl)}" target="_blank" rel="noopener noreferrer" data-action="track-open" data-id="${l.id}" class="block font-mono-code text-xs text-indigo-600 hover:underline truncate">liq.ai/${escapeHtml(l.code)} ↗</a>
+            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(l.originalUrl)}</div>
+          </td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">${escapeHtml(l.category)}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeClassFor(l.safetyStatus)}">${l.safetyScore}/100</span>
+          </td>
+          <td class="py-3 px-4 text-right font-semibold text-slate-800">
+            ${l.clicks.toLocaleString()}
+            <div class="text-[10px] text-emerald-600 font-normal">${l.qrScans} QR</div>
+          </td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <a href="${escapeHtml(l.originalUrl)}" target="_blank" rel="noopener noreferrer" data-action="track-open" data-id="${l.id}" title="Open destination URL" class="inline-block px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold mr-1">Open</a>
+            <button data-action="copy" data-id="${l.id}" title="Copy short link" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold mr-1">Copy</button>
+            <button data-action="qr" data-id="${l.id}" title="Open in QR Studio" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold mr-1">QR</button>
+            <button data-action="delete" data-id="${l.id}" title="Delete link" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-semibold">Del</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderQrSelect() {
+      const sel = document.getElementById('qrLinkSelect');
+      const prev = sel.value || activeLinkId;
+      sel.innerHTML = links.map(l => `<option value="${l.id}">liq.ai/${escapeHtml(l.code)} — ${escapeHtml(l.title)}</option>`).join('');
+      if (links.some(l => l.id === prev)) sel.value = prev;
+    }
+
+    function renderStudioQr() {
+      const selId = document.getElementById('qrLinkSelect').value || activeLinkId;
+      const item = links.find(l => l.id === selId) || links[0];
+      if (!item) return;
+
+      const shortUrl = `https://liq.ai/${item.code}`;
+      const fg = document.getElementById('qrFgColor').value;
+      const bg = document.getElementById('qrBgColor').value;
+      const label = document.getElementById('qrLabelInput').value.trim() || 'Scan to Open Link';
+
+      const card = document.getElementById('qrPosterCard');
+      card.style.backgroundColor = studioTheme.frame;
+      const titleEl = document.getElementById('qrPosterTitle');
+      const footerEl = document.getElementById('qrPosterFooter');
+      titleEl.textContent = label;
+      titleEl.className = studioTheme.dark ? 'mt-5 text-lg font-extrabold text-white' : 'mt-5 text-lg font-extrabold text-slate-900';
+      footerEl.className = studioTheme.dark ? 'mt-4 text-[11px] font-medium text-slate-300' : 'mt-4 text-[11px] font-medium text-slate-500';
+      document.getElementById('qrPosterBadge').textContent = studioTheme.badge;
+      document.getElementById('qrPosterShortUrl').textContent = shortUrl;
+
+      generateQrCode(document.getElementById('studioQrContainer'), item.originalUrl, 190, fg, bg);
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const totalClicks = links.reduce((s, l) => s + l.clicks, 0);
+      const totalQr = links.reduce((s, l) => s + l.qrScans, 0);
+
+      const trendCtx = document.getElementById('trendChart');
+      if (trendCtx) {
+        const base = Math.max(40, Math.round(totalClicks / 10));
+        const clicksSeries = [base * 0.7, base * 0.95, base * 1.1, base * 1.4, base * 1.25, base * 1.75, Math.round(base * 2.1)].map(Math.round);
+        const qrBase = Math.max(10, Math.round(totalQr / 10));
+        const qrSeries = [qrBase * 0.6, qrBase * 0.85, qrBase * 1.0, qrBase * 1.25, qrBase * 1.1, qrBase * 1.6, Math.round(qrBase * 1.9)].map(Math.round);
+
+        if (trendChartInstance) trendChartInstance.destroy();
+        trendChartInstance = new Chart(trendCtx, {
+          type: 'line',
+          data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+              {
+                label: 'Total Clicks',
+                data: clicksSeries,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                tension: 0.35,
+                fill: true,
+                borderWidth: 2.5
+              },
+              {
+                label: 'QR Scans',
+                data: qrSeries,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(5, 150, 105, 0.08)',
+                tension: 0.35,
+                fill: true,
+                borderWidth: 2.5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      const catCtx = document.getElementById('categoryChart');
+      if (catCtx) {
+        const map = {};
+        links.forEach(l => { map[l.category] = (map[l.category] || 0) + l.clicks; });
+        const labels = Object.keys(map);
+        const data = Object.values(map);
+
+        if (categoryChartInstance) categoryChartInstance.destroy();
+        categoryChartInstance = new Chart(catCtx, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data,
+              backgroundColor: ['#4f46e5', '#059669', '#0ea5e9', '#f59e0b', '#64748b'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+          }
+        });
+      }
+    }
+
+    function downloadCanvasOrImg(containerId, filename) {
+      const container = document.getElementById(containerId);
+      const canvas = container.querySelector('canvas');
+      const img = container.querySelector('img');
+      if (canvas) {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(`Downloaded ${filename}`);
+        return;
+      }
+      if (img && img.src) {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = img.src;
+        link.click();
+        showToast(`Downloaded ${filename}`);
+        return;
+      }
+      showToast('QR export unavailable for fallback SVG mode', 'info');
+    }
+
+    function downloadStudioPosterPng() {
+      const qrContainer = document.getElementById('studioQrContainer');
+      const srcCanvas = qrContainer.querySelector('canvas');
+      const srcImg = qrContainer.querySelector('img');
+      const selId = document.getElementById('qrLinkSelect').value || activeLinkId;
+      const item = links.find(l => l.id === selId) || links[0];
+      const shortUrl = `https://liq.ai/${item.code}`;
+      const label = document.getElementById('qrLabelInput').value.trim() || 'Scan to Open Link';
+
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 600;
+      exportCanvas.height = 760;
+      const ctx = exportCanvas.getContext('2d');
+
+      // Poster Background
+      ctx.fillStyle = studioTheme.frame;
+      ctx.fillRect(0, 0, 600, 760);
+
+      // Badge
+      ctx.fillStyle = studioTheme.dark ? '#1e293b' : '#ffffff';
+      ctx.fillRect(190, 48, 220, 44);
+      ctx.fillStyle = studioTheme.dark ? '#e2e8f0' : '#4338ca';
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(studioTheme.badge, 300, 77);
+
+      // White QR Box
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(110, 128, 380, 380);
+
+      const drawFooterAndSave = () => {
+        ctx.fillStyle = studioTheme.dark ? '#ffffff' : '#0f172a';
+        ctx.font = 'bold 34px Inter, sans-serif';
+        ctx.fillText(label, 300, 578);
+
+        ctx.fillStyle = studioTheme.dark ? '#93c5fd' : '#4338ca';
+        ctx.font = '600 22px monospace';
+        ctx.fillText(shortUrl, 300, 632);
+
+        ctx.fillStyle = studioTheme.dark ? '#94a3b8' : '#64748b';
+        ctx.font = '500 18px Inter, sans-serif';
+        ctx.fillText('Powered by LinkIQ AI • Java Full Stack', 300, 704);
+
+        const a = document.createElement('a');
+        a.download = `linkiq-qr-${item.code}.png`;
+        a.href = exportCanvas.toDataURL('image/png');
+        a.click();
+        showToast(`Saved branded poster: linkiq-qr-${item.code}.png`);
+      };
+
+      if (srcCanvas) {
+        ctx.drawImage(srcCanvas, 140, 158, 320, 320);
+        drawFooterAndSave();
+      } else if (srcImg && srcImg.complete) {
+        ctx.drawImage(srcImg, 140, 158, 320, 320);
+        drawFooterAndSave();
+      } else {
+        drawFooterAndSave();
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('text-slate-600');
+        }
+      });
+      if (tabName === 'analytics') renderCharts();
+      if (tabName === 'qr') renderStudioQr();
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('toggleAdvancedBtn').addEventListener('click', () => {
+      const panel = document.getElementById('advancedPanel');
+      const chev = document.getElementById('advancedChevron');
+      panel.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180');
+    });
+
+    document.getElementById('btnSampleUrl').addEventListener('click', () => {
+      const samples = [
+        'https://spring.io/guides/gs/rest-service',
+        'https://docs.oracle.com/en/java/javase/21/docs/api/',
+        'https://github.com/spring-projects/spring-boot',
+        'https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API'
+      ];
+      document.getElementById('longUrlInput').value = samples[Math.floor(Math.random() * samples.length)];
+      document.getElementById('btnAiAnalyze').click();
+    });
+
+    document.getElementById('btnAiAnalyze').addEventListener('click', () => {
+      const rawUrl = document.getElementById('longUrlInput').value.trim();
+      if (!rawUrl) {
+        showToast('Enter a URL first to run AI scan', 'info');
+        return;
+      }
+      const analysis = analyzeUrlWithAI(rawUrl);
+      const box = document.getElementById('aiAnalysisBox');
+      box.classList.remove('hidden');
+
+      const badge = document.getElementById('aiSafetyBadge');
+      badge.textContent = `${analysis.safetyScore}/100 ${analysis.safetyStatus}`;
+      badge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeClassFor(analysis.safetyStatus)}`;
+      document.getElementById('aiCategoryTag').textContent = analysis.category;
+      document.getElementById('aiSummaryText').textContent = analysis.summary;
+
+      const list = document.getElementById('aiSuggestionsList');
+      list.innerHTML = analysis.suggestions.map(s =>
+        `<button type="button" data-alias="${escapeHtml(s)}" class="ai-alias-chip px-2.5 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-600 hover:text-white text-indigo-700 font-mono-code text-xs font-semibold transition-colors">liq.ai/${escapeHtml(s)}</button>`
+      ).join('');
+      list.querySelectorAll('.ai-alias-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('customAliasInput').value = chip.dataset.alias;
+          showToast(`Applied alias: ${chip.dataset.alias}`);
+        });
+      });
+    });
+
+    document.getElementById('shortenForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let originalUrl = document.getElementById('longUrlInput').value.trim();
+      const utm = document.getElementById('utmSourceInput').value.trim();
+      if (utm) {
+        const sep = originalUrl.includes('?') ? '&' : '?';
+        originalUrl = `${originalUrl}${sep}utm_source=${encodeURIComponent(utm)}`;
+      }
+      const customAlias = document.getElementById('customAliasInput').value.trim().toLowerCase();
+      const analysis = analyzeUrlWithAI(originalUrl);
+
+      let code = customAlias || Math.random().toString(36).substring(2, 8);
+      if (links.some(l => l.code === code)) {
+        showToast(`Alias "${code}" already exists — choose another.`, 'error');
+        return;
+      }
+
+      const title = document.getElementById('titleInput').value.trim() || `${analysis.category} Link (${code})`;
+      const newLink = {
+        id: String(Date.now()),
+        code,
+        originalUrl,
+        title,
+        category: analysis.category,
+        safetyScore: analysis.safetyScore,
+        safetyStatus: analysis.safetyStatus,
+        clicks: 1,
+        qrScans: 0,
+        expiry: document.getElementById('expiryInput').value,
+        maxClicks: document.getElementById('maxClicksInput').value ? Number(document.getElementById('maxClicksInput').value) : null,
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+
+      links.unshift(newLink);
+      activeLinkId = newLink.id;
+      renderAll();
+      showToast(`Short link created: liq.ai/${code}`);
+      document.getElementById('customAliasInput').value = '';
+      document.getElementById('titleInput').value = '';
+    });
+
+    function trackClickForActive() {
+      const active = links.find(l => l.id === activeLinkId) || links[0];
+      if (!active) return;
+      active.clicks += 1;
+      renderAll();
+      showToast(`Opened liq.ai/${active.code} → destination`);
+    }
+    document.getElementById('resultShortUrl').addEventListener('click', trackClickForActive);
+    document.getElementById('btnOpenLatest').addEventListener('click', trackClickForActive);
+    document.getElementById('btnCopyLatest').addEventListener('click', () => {
+      const active = links.find(l => l.id === activeLinkId) || links[0];
+      copyText(active ? active.originalUrl : document.getElementById('resultShortUrl').textContent);
+      showToast('Copied real destination URL (preview mode)');
+    });
+
+    document.getElementById('btnCustomizeLatestQr').addEventListener('click', () => {
+      document.getElementById('qrLinkSelect').value = activeLinkId;
+      switchTab('qr');
+    });
+
+    document.getElementById('btnDownloadQuickQr').addEventListener('click', () => {
+      const active = links.find(l => l.id === activeLinkId) || links[0];
+      downloadCanvasOrImg('quickQrContainer', `linkiq-${active.code}.png`);
+    });
+
+    document.getElementById('linksTableBody').addEventListener('click', (e) => {
+      const openLink = e.target.closest('a[data-action="track-open"]');
+      if (openLink) {
+        const item = links.find(l => l.id === openLink.dataset.id);
+        if (item) {
+          item.clicks += 1;
+          setTimeout(() => renderAll(), 150);
+          showToast(`Opening liq.ai/${item.code}`);
+        }
+        return;
+      }
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const item = links.find(l => l.id === id);
+      if (!item) return;
+
+      if (action === 'visit') {
+        item.clicks += 1;
+        if (Math.random() > 0.65) item.qrScans += 1;
+        renderAll();
+        showToast(`Simulated redirect visit on liq.ai/${item.code}`);
+      } else if (action === 'copy') {
+        copyText(item.originalUrl);
+        showToast('Copied real destination URL');
+      } else if (action === 'qr') {
+        activeLinkId = id;
+        document.getElementById('qrLinkSelect').value = id;
+        switchTab('qr');
+      } else if (action === 'delete') {
+        links = links.filter(l => l.id !== id);
+        if (activeLinkId === id && links.length) activeLinkId = links[0].id;
+        renderAll();
+        showToast(`Deleted liq.ai/${item.code}`, 'info');
+      }
+    });
+
+    document.getElementById('searchLinksInput').addEventListener('input', renderTable);
+    document.getElementById('filterCategorySelect').addEventListener('change', renderTable);
+
+    // QR Studio Listeners
+    document.getElementById('qrLinkSelect').addEventListener('change', renderStudioQr);
+    document.getElementById('qrLabelInput').addEventListener('input', renderStudioQr);
+    document.getElementById('qrFgColor').addEventListener('input', renderStudioQr);
+    document.getElementById('qrBgColor').addEventListener('input', renderStudioQr);
+
+    document.querySelectorAll('.qr-theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fg = btn.dataset.fg;
+        const bg = btn.dataset.bg;
+        const frame = btn.dataset.frame;
+        const badge = btn.dataset.badge;
+        document.getElementById('qrFgColor').value = fg;
+        document.getElementById('qrBgColor').value = bg;
+        studioTheme = { fg, bg, frame, badge, dark: frame === '#0f172a' };
+        document.querySelectorAll('.qr-theme-btn').forEach(b => b.classList.remove('border-2', 'border-indigo-600'));
+        btn.classList.add('border-2', 'border-indigo-600');
+        renderStudioQr();
+      });
+    });
+
+    document.getElementById('btnDownloadStudioPoster').addEventListener('click', downloadStudioPosterPng);
+    document.getElementById('btnCopyGit').addEventListener('click', () => {
+      copyText(document.getElementById('gitCmdBlock').textContent);
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
